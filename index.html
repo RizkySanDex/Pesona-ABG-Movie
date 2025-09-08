@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="6a97888e-site-verification" content="17a95341b5ab11083be5399b4e55d8d1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesona ABG Movie — v5.1 Responsive</title>
+  <style>
+    :root{
+      --bg:#000;
+      --bg-2:#111;
+      --brand:#e50914;
+      --card:#1a1a1a;
+      --text:#fff;
+      --muted:#bbb;
+      --gap:10px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);}
+    header{background:var(--brand);padding:15px;text-align:center;font-size:22px;font-weight:bold;}
+    nav{position:sticky;top:0;z-index:50;background:var(--bg-2);padding:10px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #222}
+    nav button{background:#222;color:var(--text);border:none;padding:8px 14px;border-radius:20px;cursor:pointer;transition:background .2s}
+    nav button:hover{background:var(--brand)}
+
+    /* ====== GRID RESPONSIVE ====== */
+    .container{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:var(--gap);
+      padding:15px;
+      align-items:start;
+    }
+    /* Tablet */
+    @media (max-width:1024px){
+      .container{grid-template-columns:repeat(3,1fr);}
+    }
+    /* HP */
+    @media (max-width:600px){
+      .container{grid-template-columns:repeat(2,1fr);}
+    }
+
+    /* ====== KARTU POST ====== */
+    .post{
+      background:var(--card);
+      border-radius:10px;
+      overflow:hidden;
+      box-shadow:0 4px 8px rgba(0,0,0,.5);
+      transition:transform .25s ease, box-shadow .25s ease;
+      cursor:pointer;
+    }
+    .post:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(0,0,0,.6);}
+
+    /* Bungkus thumbnail 16:9 (landscape) */
+    .thumb{
+      width:100%;
+      aspect-ratio:16 / 9;
+      background:#0a0a0a;
+      overflow:hidden;
+    }
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover; /* landscape */
+      display:block;
+      background:#0a0a0a;
+    }
+
+    .post h3{
+      font-size:14px;
+      margin:8px;
+      color:var(--text);
+      text-align:center;
+      min-height:2.4em;
+      line-height:1.2;
+    }
+
+    .pagination{display:flex;justify-content:center;gap:6px;margin:10px 15px 25px;flex-wrap:wrap;}
+    .pagination button{background:#222;color:var(--text);border:none;padding:8px 12px;border-radius:6px;cursor:pointer;min-width:36px;font-size:14px;}
+    .pagination button:hover{background:var(--brand)}
+    .pagination button.active{background:var(--brand);font-weight:bold;}
+    .pagination button.disabled{opacity:0.5;cursor:not-allowed;}
+
+    #loading{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9999}
+    .spinner{border:6px solid #222;border-top:6px solid var(--brand);border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite}
+    @keyframes spin{100%{transform:rotate(360deg)}}
+
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);justify-content:center;align-items:center;z-index:10000;flex-direction:column;padding:20px}
+    .modal-content{background:#111;padding:12px;border-radius:12px;width:min(100%,900px)}
+    .modal .responsive-iframe{
+      width:100%;
+      aspect-ratio: 16 / 9;
+      border:none;
+      border-radius:10px;
+      background:#000;
+      display:block;
+    }
+    @media (max-width:600px){
+      .modal .responsive-iframe{aspect-ratio: 9 / 16;}
+    }
+    .close-btn{background:var(--brand);border:none;color:#fff;padding:10px 15px;margin-top:12px;cursor:pointer;border-radius:8px;font-size:16px}
+
+    /* Banner iklan — center align */
+    .ad-banner,.ad-footer{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin:15px auto;
+      padding:0;
+    }
+    .ad-banner iframe, .ad-footer iframe{
+      max-width:728px;
+      width:100%;
+      height:90px;
+      border:none;
+      display:block;
+      margin:auto;
+    }
+    @media (max-width:600px){
+      .ad-banner iframe, .ad-footer iframe{
+        max-width:320px;
+        height:50px;
+      }
+    }
+
+    /* Popup Ad overlay */
+    .ad-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:20000}
+    .ad-box{width:300px;height:250px;background:#fff;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6);padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .ad-box iframe{width:100%;height:100%;border:none;display:block}
+    .ad-countdown{position:absolute;bottom:12px;right:12px;background:var(--brand);color:#fff;padding:6px 10px;border-radius:4px;font-size:14px}
+  </style>
+</head>
+<body>
+  <div id="loading"><div class="spinner"></div></div>
+
+  <header>Pesona ABG Movie</header>
+  <nav>
+    <button onclick="loadPosts()">Home</button>
+    <button onclick="loadPosts('Indonesia')">Indonesia</button>
+    <button onclick="loadPosts('Asia')">Asia</button>
+    <button onclick="loadPosts('Viral')">Viral</button>
+    <button onclick="loadPosts()">All Kategori</button>
+  </nav>
+
+  <!-- Banner ATAS -->
+  <div class="ad-banner" id="adTop">
+    <script type="text/javascript">
+      atOptions = {'key':'790e3e25b374c71ea2bede25e64dafd1','format':'iframe','height':90,'width':728,'params':{}};
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/790e3e25b374c71ea2bede25e64dafd1/invoke.js"></script>
+  </div>
+
+  <div class="container" id="posts"></div>
+
+  <div class="pagination" id="pagination">
+    <button onclick="prevPage()" id="prevBtn">← Prev</button>
+    <!-- Page numbers will be inserted here dynamically -->
+    <button onclick="nextPage()" id="nextBtn">Next →</button>
+  </div>
+
+  <!-- Banner BAWAH -->
+  <div class="ad-footer" id="adBottom">
+    <script type="text/javascript">
+      atOptions = {'key':'790e3e25b374c71ea2bede25e64dafd1','format':'iframe','height':90,'width':728,'params':{}};
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/790e3e25b374c71ea2bede25e64dafd1/invoke.js"></script>
+  </div>
+
+  <!-- Modal Player -->
+  <div class="modal" id="playerModal" aria-hidden="true">
+    <div class="modal-content" id="modalContent"></div>
+    <button class="close-btn" onclick="closeModal()">Tutup</button>
+  </div>
+
+  <script>
+    const API_KEY = "AIzaSyAMVYNjwqJn8msXdSdsX1qxXfokNFrBoUc";
+    const BLOG_ID = "341561385596643608";
+    let nextPageToken = null;
+    let prevPageTokens = [];
+    let currentPage = 1;
+    let currentLabel = "";
+    let pageTokens = {1: ""}; // Simpan token untuk setiap halaman
+
+    function hideLoader(){const l=document.getElementById("loading");if(l) l.style.display="none";}
+    setTimeout(hideLoader,8000);
+
+    // Function to update pagination buttons
+    function updatePagination() {
+      const paginationContainer = document.getElementById("pagination");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      
+      // Update status tombol prev/next
+      prevBtn.classList.toggle("disabled", currentPage === 1);
+      nextBtn.classList.toggle("disabled", !nextPageToken);
+      
+      // Clear existing page number buttons (keep Prev and Next)
+      const paginationButtons = paginationContainer.querySelectorAll("button");
+      for (let i = paginationButtons.length - 2; i > 0; i--) {
+        paginationButtons[i].remove();
+      }
+      
+      // Determine which page numbers to show
+      let startPage = Math.max(1, currentPage - 2);
+      let endPage = Math.min(startPage + 4, currentPage + 2);
+      
+      // Adjust if we're near the end
+      if (endPage - startPage < 4) {
+        startPage = Math.max(1, endPage - 4);
+      }
+      
+      // Add page number buttons
+      for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = document.createElement("button");
+        pageBtn.textContent = i;
+        pageBtn.onclick = () => goToPage(i);
+        if (i === currentPage) {
+          pageBtn.classList.add("active");
+        }
+        paginationContainer.insertBefore(pageBtn, nextBtn);
+      }
+      
+      // Add ellipsis and last page if needed
+      if (endPage < 1000) { // Anggap saja ada maksimal 1000 halaman
+        if (endPage < 999) {
+          const ellipsis = document.createElement("span");
+          ellipsis.textContent = "...";
+          ellipsis.style.color = "var(--muted)";
+          ellipsis.style.padding = "0 5px";
+          paginationContainer.insertBefore(ellipsis, nextBtn);
+        }
+        
+        const lastPageBtn = document.createElement("button");
+        lastPageBtn.textContent = "1000"; // Contoh halaman terakhir
+        lastPageBtn.onclick = () => goToPage(1000);
+        paginationContainer.insertBefore(lastPageBtn, nextBtn);
+      }
+    }
+
+    // Function to navigate to a specific page
+    async function goToPage(page) {
+      if (page === currentPage) return;
+      
+      // Jika kita sudah memiliki token untuk halaman ini
+      if (pageTokens[page]) {
+        currentPage = page;
+        loadPosts(currentLabel, pageTokens[page]);
+        return;
+      }
+      
+      // Jika halaman yang diminta lebih kecil dari halaman saat ini
+      if (page < currentPage) {
+        alert("Navigasi ke halaman spesifik hanya tersedia untuk halaman yang sudah dikunjungi. Gunakan tombol Next untuk menjelajahi halaman baru.");
+        return;
+      }
+      
+      // Jika halaman yang diminta lebih besar dari halaman saat ini
+      if (page > currentPage) {
+        alert("Navigasi ke halaman spesifik hanya tersedia untuk halaman yang sudah dikunjungi. Gunakan tombol Next untuk menjelajahi halaman baru.");
+        return;
+      }
+    }
+
+    async function loadPosts(label="",pageToken=""){
+      document.getElementById("loading").style.display="flex";
+      
+      // Update current label if it's changed
+      if (label !== "" && label !== currentLabel) {
+        currentLabel = label;
+        currentPage = 1;
+        prevPageTokens = [];
+        pageTokens = {1: ""};
+      }
+      
+      // Simpan token untuk halaman saat ini
+      pageTokens[currentPage] = pageToken;
+      
+      let url=`https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${API_KEY}&maxResults=30`;
+      if(currentLabel) url+=`&labels=${encodeURIComponent(currentLabel)}`;
+      if(pageToken) url+=`&pageToken=${encodeURIComponent(pageToken)}`;
+
+      try{
+        const res=await fetch(url);
+        const data=await res.json();
+        const container=document.getElementById("posts");
+        container.innerHTML="";
+        if(!data.items||data.items.length===0){
+          container.innerHTML="<p style='grid-column:1/-1;text-align:center;'>Tidak ada postingan.</p>";
+        }else{
+          data.items.forEach(post=>{
+            const content=post.content||"";
+            const imgMatch=content.match(/<img[^>]+src="([^">]+)"/i);
+            const thumbnail=imgMatch?imgMatch[1]:"https://via.placeholder.com/640x360?text=No+Thumbnail";
+            const iframeMatch=content.match(/<iframe[^>]+src="([^">]+)"/i);
+            const videoSrc=iframeMatch?iframeMatch[1]:null;
+
+            const card=document.createElement("div");
+            card.className="post";
+            card.innerHTML=`
+              <div class="thumb"><img src="${thumbnail}" alt="Thumbnail" loading="lazy" referrerpolicy="no-referrer"/></div>
+              <h3>${post.title}</h3>`;
+            if(videoSrc){card.onclick=()=>openModal(videoSrc);}
+            else{card.onclick=()=>window.open(post.url,"_blank");}
+            container.appendChild(card);
+          });
+          nextPageToken=data.nextPageToken||null;
+          if(pageToken) prevPageTokens.push(pageToken);
+        }
+      }catch(err){
+        document.getElementById("posts").innerHTML="<p style='grid-column:1/-1;text-align:center;color:#f66'>Error load data.</p>";
+        console.error(err);
+      }finally{
+        hideLoader();
+        updatePagination();
+      }
+    }
+    
+    function nextPage(){
+      if(nextPageToken) {
+        // Simpan token untuk halaman berikutnya
+        pageTokens[currentPage + 1] = nextPageToken;
+        currentPage++;
+        loadPosts(currentLabel, nextPageToken);
+      }
+    }
+    
+    function prevPage(){
+      if (currentPage > 1) {
+        currentPage--;
+        // Gunakan token yang sudah disimpan untuk halaman sebelumnya
+        const prevToken = pageTokens[currentPage] || "";
+        loadPosts(currentLabel, prevToken);
+      }
+    }
+
+    function injectPopupAd(container){
+      const overlay=document.createElement("div");overlay.className="ad-overlay";overlay.id="popupAdOverlay";
+      const box=document.createElement("div");box.className="ad-box";box.id="popupAdBox";overlay.appendChild(box);
+      const badge=document.createElement("div");badge.className="ad-countdown";badge.id="adCountdown";badge.textContent="Menutup dalam 5";overlay.appendChild(badge);
+      container.appendChild(overlay);
+      const conf=document.createElement("script");conf.type="text/javascript";
+      conf.text="atOptions={'key':'276947a635572659f48ea4440c4e25fc','format':'iframe','height':250,'width':300,'params':{}};";box.appendChild(conf);
+      const s=document.createElement("script");s.type="text/javascript";s.src="//www.highperformanceformat.com/276947a635572659f48ea4440c4e25fc/invoke.js";s.async=true;box.appendChild(s);
+      s.addEventListener("load",()=>{try{delete window.atOptions;}catch(e){}});
+      let secs=5;const t=setInterval(()=>{secs--;if(badge) badge.textContent="Menutup dalam "+secs;if(secs<=0){clearInterval(t);try{overlay.remove();}catch(e){}}},1000);
+    }
+    
+    function openModal(videoSrc){
+      const modal=document.getElementById("playerModal");const box=document.getElementById("modalContent");
+      modal.style.display="flex";modal.setAttribute("aria-hidden","false");box.innerHTML="";
+      const iframe=document.createElement("iframe");iframe.className="responsive-iframe";iframe.src=videoSrc;iframe.setAttribute("allowfullscreen","");box.appendChild(iframe);
+      injectPopupAd(box);
+    }
+    
+    function closeModal(){
+      const modal=document.getElementById("playerModal");const box=document.getElementById("modalContent");
+      modal.style.display="none";modal.setAttribute("aria-hidden","true");box.innerHTML="";
+    }
+    
+    document.addEventListener("DOMContentLoaded",()=>loadPosts());
+  </script>
+</body>
+</html>
